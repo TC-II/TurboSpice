@@ -1,7 +1,13 @@
 Version 4
 SymbolType CELL
 RECTANGLE Normal -64 -32 64 32
-TEXT 0 -20 Center 1 BUTTON
+LINE Normal -40 8 -20 8
+CIRCLE Normal -20 4 -12 12
+CIRCLE Normal 12 4 20 12
+LINE Normal 20 8 40 8
+LINE Normal -24 -4 24 -4
+LINE Normal 0 -4 0 -20
+LINE Normal -10 -20 10 -20
 LINE Normal 64 0 96 0
 TEXT 60 0 Right 1 y
 WINDOW 0 0 -40 Bottom 2

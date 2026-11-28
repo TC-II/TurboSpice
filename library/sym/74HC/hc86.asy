@@ -1,9 +1,9 @@
 Version 4
 SymbolType CELL
-ARC Normal -96 -32 32 96 -32 -32 23 0
-ARC Normal -96 -96 32 32 23 0 -32 32
-ARC Normal -152 -64 -23 65 -32 -32 -32 32
-ARC Normal -160 -64 -31 65 -40 -32 -40 32
+ARC Normal -96 -32 32 96 23 0 -32 -32
+ARC Normal -96 -96 32 32 -32 32 23 0
+ARC Normal -152 -64 -23 65 -32 32 -32 -32
+ARC Normal -160 -64 -31 65 -40 32 -40 -32
 LINE Normal -48 -16 -33 -16
 LINE Normal -48 16 -33 16
 LINE Normal 23 0 32 0

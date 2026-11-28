@@ -1,8 +1,8 @@
 Version 4
 SymbolType CELL
-ARC Normal -96 -32 32 96 -32 -32 23 0
-ARC Normal -96 -96 32 32 23 0 -32 32
-ARC Normal -152 -64 -23 65 -32 -32 -32 32
+ARC Normal -96 -32 32 96 23 0 -32 -32
+ARC Normal -96 -96 32 32 -32 32 23 0
+ARC Normal -152 -64 -23 65 -32 32 -32 -32
 LINE Normal -32 -16 -25 -16
 LINE Normal -32 16 -25 16
 CIRCLE Normal 23 -4 31 4

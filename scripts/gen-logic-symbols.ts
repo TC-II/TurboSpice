@@ -38,8 +38,9 @@ const text = (x: number, y: number, s: string, align = 'Center', size = 1) => `T
 const bubble = (x: number, y: number) => `CIRCLE Normal ${x - 4} ${y - 4} ${x + 4} ${y + 4}`;
 
 // --- compuertas de 2 entradas (las formas de library/sym/Digital, centradas en y = 0) ---
-const AND = [...line([-24, -32], [-24, 32]), ...line([-24, -32], [-12, -32]), ...line([-24, 32], [-12, 32]), 'ARC Normal -44 -32 20 32 -12 -32 -12 32'];
-const OR = ['ARC Normal -96 -32 32 96 -32 -32 23 0', 'ARC Normal -96 -96 32 32 23 0 -32 32', 'ARC Normal -152 -64 -23 65 -32 -32 -32 32'];
+const AND = [...line([-24, -32], [-24, 32]), ...line([-24, -32], [-12, -32]), ...line([-24, 32], [-12, 32]), 'ARC Normal -44 -32 20 32 -12 32 -12 -32'];
+// (en un ARC va primero el inicio y después el final, en sentido antihorario: como LTspice)
+const OR = ['ARC Normal -96 -32 32 96 23 0 -32 -32', 'ARC Normal -96 -96 32 32 -32 32 23 0', 'ARC Normal -152 -64 -23 65 -32 32 -32 -32'];
 function gate(body: 'and' | 'or' | 'xor', inverted: boolean): Drawing {
   const tip = body === 'and' ? 20 : 23;
   const x0 = body === 'xor' ? -48 : -32;
@@ -47,7 +48,7 @@ function gate(body: 'and' | 'or' | 'xor', inverted: boolean): Drawing {
   const back = body === 'and' ? -24 : body === 'or' ? -25 : -33;
   const shapes = [
     ...(body === 'and' ? AND : OR),
-    ...(body === 'xor' ? ['ARC Normal -160 -64 -31 65 -40 -32 -40 32'] : []),
+    ...(body === 'xor' ? ['ARC Normal -160 -64 -31 65 -40 32 -40 -32'] : []),
     ...line([x0, -16], [back, -16]),
     ...line([x0, 16], [back, 16]),
     ...(inverted ? [bubble(tip + 4, 0), ...line([tip + 8, 0], [32, 0])] : line([tip, 0], [32, 0])),

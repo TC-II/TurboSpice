@@ -26,7 +26,9 @@
           ? {
               title: 'TurboSpice no pudo arrancar',
               load: 'Una parte de la página no se pudo cargar o falló al arrancar.',
-              slow: 'La página está tardando demasiado en cargar.',
+              slowTitle: 'Cargando TurboSpice…',
+              slow: 'Está tardando más de lo normal (puede ser la conexión). Se abre sola cuando termine de cargar, no hace falta hacer nada.',
+              slowHelp: 'Si después de un par de minutos sigue así, probá Reintentar o mandá una captura de esta pantalla a quien te pasó el enlace.',
               old: 'Este navegador no soporta lo que necesita TurboSpice. Probá con Chrome, Firefox, Edge o Safari actualizados.',
               help: 'Si sigue pasando, mandá una captura de esta pantalla a quien te pasó el enlace.',
               retry: 'Reintentar',
@@ -35,7 +37,9 @@
           : {
               title: 'TurboSpice could not start',
               load: 'Part of the page failed to load or crashed while starting.',
-              slow: 'The page is taking too long to load.',
+              slowTitle: 'Loading TurboSpice…',
+              slow: "It's taking longer than usual (it may be the connection). It opens by itself once it finishes loading, no need to do anything.",
+              slowHelp: 'If it is still like this after a couple of minutes, try Retry or send a screenshot of this screen to whoever gave you the link.',
               old: "This browser doesn't support what TurboSpice needs. Try an up-to-date Chrome, Firefox, Edge or Safari.",
               help: 'If it keeps happening, send a screenshot of this screen to whoever gave you the link.',
               retry: 'Retry',
@@ -48,9 +52,8 @@
           });
         }
 
-        function show(reason) {
-          if (done) return;
-          done = true;
+        // dibuja la pantalla sin darla por final: la app (o un error) todavía la puede reemplazar
+        function render(title, reason, help) {
           var conn = navigator.connection;
           var info = [
             'URL: ' + location.href,
@@ -61,13 +64,19 @@
           var root = document.getElementById('root');
           root.innerHTML =
             '<div style="font:15px/1.5 system-ui,sans-serif;max-width:680px;margin:48px auto;padding:0 16px;color:#222">' +
-            '<h1 style="font-size:22px">' + esc(T.title) + '</h1>' +
-            '<p>' + esc(reason) + '</p><p>' + esc(T.help) + '</p>' +
+            '<h1 style="font-size:22px">' + esc(title) + '</h1>' +
+            '<p>' + esc(reason) + '</p><p>' + esc(help) + '</p>' +
             '<p><button onclick="location.reload()" style="font:inherit;padding:6px 14px">' + esc(T.retry) + '</button></p>' +
             '<h2 style="font-size:15px">' + esc(T.details) + '</h2>' +
             '<pre style="white-space:pre-wrap;word-break:break-all;background:#f3f3f3;padding:12px;font-size:12px">' +
             esc(info.join('\n')) + '</pre></div>';
           document.body.style.background = '#fff';
+        }
+
+        function show(reason) {
+          if (done) return;
+          done = true;
+          render(T.title, reason, T.help);
         }
 
         function describe(e) {
@@ -94,6 +103,8 @@
           started: false,
           ok: function () {
             this.started = true;
+            // si se llegó a mostrar el aviso de carga lenta, el fondo vuelve al de la app
+            if (!done) document.body.style.background = '';
             done = true;
           },
           fail: function (err) {
@@ -107,9 +118,11 @@
           show(T.old);
           return;
         }
-        // red lenta o colgada: el motor solo pesa ~6 MB, pero la interfaz tiene que aparecer antes
+        // red lenta o colgada: el motor solo pesa ~6 MB, pero la interfaz tiene que aparecer antes. No es
+        // un error: se avisa y se sigue esperando (createRoot borra este aviso al montar la app, y un
+        // error de carga posterior lo cambia por la pantalla de error)
         setTimeout(function () {
-          if (!window.__turboBoot.started) show(T.slow);
+          if (!done && !window.__turboBoot.started) render(T.slowTitle, T.slow, T.slowHelp);
         }, 25000);
       })();
     </script>

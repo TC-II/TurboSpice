@@ -1,0 +1,39 @@
+* CD4011B: una compuerta NAND de 2 entradas (de las 4 del integrado), a transistores.
+* Serie 4000B (CMOS de compuerta metálica, de 3 a 18 V), con buffer: NAND de entrada -> dos
+* inversores, así la salida no depende de cuántas entradas cambian.
+* Valores típicos a 25 °C. Modelos MOS propios (level 1, VT ~1,5 V, L = 5 µm), ajustados a la hoja de
+* datos de TI: umbral ~VDD/2 (VIL 1,5 V y VIH 3,5 V a 5 V; 3 V y 7 V a 10 V), IOL e IOH ~1 mA a 5 V
+* (mín. 0,51 mA a 0,4 V y a 4,6 V), tpd ~100 ns a 5 V con 50 pF (125 ns típ.). A 10 V da ~32 ns
+* (60 ns típ.): el level 1 no tiene saturación de velocidad y a más tensión resulta más rápido.
+* Las etapas internas son chicas a propósito: en la compuerta metálica son las que más tardan.
+*
+*               A  B  Y  VDD VSS
+.SUBCKT CD4011B A  B  Y  VDD VSS
+* encapsulado
+L1 VDD nv 6.87n
+L2 ng VSS 6.87n
+L3 A na 5.97n
+L4 B nb 5.97n
+L5 ny Y 5.97n
+C1 nv VSS 1.5p
+C2 ng VSS 1.5p
+C3 na VSS 5p
+C4 nb VSS 5p
+C5 Y VSS 1.5p
+* NAND de entrada
+MP1 n1 na nv nv MP_4011 W=6U L=5U AD=60P AS=60P PD=32U PS=32U
+MP2 n1 nb nv nv MP_4011 W=6U L=5U AD=60P AS=60P PD=32U PS=32U
+MN1 n1 na nm ng MN_4011 W=5U L=5U AD=50P AS=50P PD=30U PS=30U
+MN2 nm nb ng ng MN_4011 W=5U L=5U AD=50P AS=50P PD=30U PS=30U
+* inversor intermedio
+MP3 n2 n1 nv nv MP_4011 W=12U L=5U AD=120P AS=120P PD=44U PS=44U
+MN3 n2 n1 ng ng MN_4011 W=5U L=5U AD=50P AS=50P PD=30U PS=30U
+* inversor de salida
+MP4 ny n2 nv nv MP_4011 W=475U L=5U AD=2N AS=2N PD=500U PS=500U
+MN4 ny n2 ng ng MN_4011 W=190U L=5U AD=1N AS=1N PD=250U PS=250U
+.ENDS
+
+.MODEL MN_4011 NMOS (LEVEL=1 VTO=1.5 KP=20U GAMMA=1.5 PHI=0.6 LAMBDA=0.02 TOX=100N
++ CGSO=0.4N CGDO=0.4N CJ=0.15M MJ=0.5 CJSW=0.6N MJSW=0.33 PB=0.8)
+.MODEL MP_4011 PMOS (LEVEL=1 VTO=-1.5 KP=8U GAMMA=0.8 PHI=0.6 LAMBDA=0.02 TOX=100N
++ CGSO=0.4N CGDO=0.4N CJ=0.1M MJ=0.5 CJSW=0.6N MJSW=0.33 PB=0.8)

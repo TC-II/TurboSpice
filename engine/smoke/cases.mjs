@@ -22,19 +22,23 @@ const RC = `V1 in 0 DC 0 AC 1 PULSE(0 1 0 1n 1n 1 2)
 R1 in out ${R}
 C1 out 0 ${C}`;
 
-// Compuertas NAND a transistores (library/sub/Logic) contra la hoja de datos: umbral de la curva de
+// Compuertas a transistores (library/sub/Logic) contra la hoja de datos: umbral de la curva de
 // transferencia (X1), salida en 1 entregando corriente (X2) y en 0 absorbiéndola (X3)
-const gate = (name, vcc, iout) => `* ${name}
+// (un inversor tiene una sola entrada: inputs = 1)
+const gate = (name, vcc, iout, inputs = 2) => {
+  const ins = (a, b) => (inputs === 2 ? `${a} ${b}` : a);
+  return `* ${name}
 .include ${name}.lib
 VCC vcc 0 ${vcc}
 VA a 0 0
-X1 a vcc y1 vcc 0 ${name}
-X2 0 0 y2 vcc 0 ${name}
+X1 ${ins('a', 'vcc')} y1 vcc 0 ${name}
+X2 ${ins('0', '0')} y2 vcc 0 ${name}
 I2 y2 0 ${iout.high}
-X3 vcc vcc y3 vcc 0 ${name}
+X3 ${ins('vcc', 'vcc')} y3 vcc 0 ${name}
 I3 0 y3 ${iout.low}
 .dc VA 0 ${vcc} 1m
 .end`;
+};
 const gateCheck = (vth, voh, vol) => (res) => {
   const p = plot(res, 'dc');
   const x = vec(p, 'v-sweep').real;
@@ -233,5 +237,35 @@ op
     files: { '74LS00.lib': '../library/sub/Logic/74LS00.lib' },
     netlist: gate('74LS00', 5, { high: '0.4m', low: '8m' }),
     check: gateCheck([0.8, 2], 2.7, 0.5),
+  },
+  {
+    name: '74HCT00 a transistores: umbral de TTL (entre 0,8 y 2 V), VOH y VOL a 4 mA (4,5 V)',
+    files: { '74HCT00.lib': '../library/sub/Logic/74HCT00.lib' },
+    netlist: gate('74HCT00', 4.5, { high: '4m', low: '4m' }),
+    check: gateCheck([0.8, 2], 3.98, 0.26),
+  },
+  {
+    name: '74HC04 a transistores: umbral entre VIL y VIH, VOH y VOL a 4 mA (4,5 V)',
+    files: { '74HC04.lib': '../library/sub/Logic/74HC04.lib' },
+    netlist: gate('74HC04', 4.5, { high: '4m', low: '4m' }, 1),
+    check: gateCheck([1.35, 3.15], 3.98, 0.26),
+  },
+  {
+    name: '74LS04 a transistores: umbral entre VIL y VIH, VOH a -0,4 mA y VOL a 8 mA (5 V)',
+    files: { '74LS04.lib': '../library/sub/Logic/74LS04.lib' },
+    netlist: gate('74LS04', 5, { high: '0.4m', low: '8m' }, 1),
+    check: gateCheck([0.8, 2], 2.7, 0.5),
+  },
+  {
+    name: 'CD4011B a transistores: umbral entre VIL y VIH, VOH y VOL a 0,51 mA (5 V)',
+    files: { 'CD4011B.lib': '../library/sub/Logic/CD4011B.lib' },
+    netlist: gate('CD4011B', 5, { high: '0.51m', low: '0.51m' }),
+    check: gateCheck([1.5, 3.5], 4.6, 0.4),
+  },
+  {
+    name: 'CD4011B a transistores: umbral entre VIL y VIH, VOH y VOL a 1,3 mA (10 V)',
+    files: { 'CD4011B.lib': '../library/sub/Logic/CD4011B.lib' },
+    netlist: gate('CD4011B', 10, { high: '1.3m', low: '1.3m' }),
+    check: gateCheck([3, 7], 9.5, 0.5),
   },
 ];

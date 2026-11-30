@@ -3,13 +3,14 @@ SymbolType CELL
 LINE Normal -24 -32 -24 32
 LINE Normal -24 -32 -12 -32
 LINE Normal -24 32 -12 32
-ARC Normal -44 -32 20 32 -12 -32 -12 32
+ARC Normal -44 -32 20 32 -12 32 -12 -32
 LINE Normal -32 -16 -24 -16
 LINE Normal -32 16 -24 16
 CIRCLE Normal 20 -4 28 4
 LINE Normal 28 0 32 0
 LINE Normal -16 -48 -16 -32
 LINE Normal -16 32 -16 48
+TEXT -4 0 Center 0 HC
 WINDOW 0 0 -40 Left 2
 WINDOW 3 0 56 Left 2
 SYMATTR Prefix X

@@ -3,7 +3,7 @@ SymbolType CELL
 LINE Normal -24 -32 -24 32
 LINE Normal -24 -32 -12 -32
 LINE Normal -24 32 -12 32
-ARC Normal -44 -32 20 32 -12 -32 -12 32
+ARC Normal -44 -32 20 32 -12 32 -12 -32
 LINE Normal -32 -16 -24 -16
 LINE Normal -32 16 -24 16
 CIRCLE Normal 20 -4 28 4

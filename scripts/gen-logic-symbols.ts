@@ -38,8 +38,9 @@ const text = (x: number, y: number, s: string, align = 'Center', size = 1) => `T
 const bubble = (x: number, y: number) => `CIRCLE Normal ${x - 4} ${y - 4} ${x + 4} ${y + 4}`;
 
 // --- compuertas de 2 entradas (las formas de library/sym/Digital, centradas en y = 0) ---
-const AND = [...line([-24, -32], [-24, 32]), ...line([-24, -32], [-12, -32]), ...line([-24, 32], [-12, 32]), 'ARC Normal -44 -32 20 32 -12 -32 -12 32'];
-const OR = ['ARC Normal -96 -32 32 96 -32 -32 23 0', 'ARC Normal -96 -96 32 32 23 0 -32 32', 'ARC Normal -152 -64 -23 65 -32 -32 -32 32'];
+const AND = [...line([-24, -32], [-24, 32]), ...line([-24, -32], [-12, -32]), ...line([-24, 32], [-12, 32]), 'ARC Normal -44 -32 20 32 -12 32 -12 -32'];
+// (en un ARC va primero el inicio y después el final, en sentido antihorario: como LTspice)
+const OR = ['ARC Normal -96 -32 32 96 23 0 -32 -32', 'ARC Normal -96 -96 32 32 -32 32 23 0', 'ARC Normal -152 -64 -23 65 -32 32 -32 -32'];
 function gate(body: 'and' | 'or' | 'xor', inverted: boolean): Drawing {
   const tip = body === 'and' ? 20 : 23;
   const x0 = body === 'xor' ? -48 : -32;
@@ -47,7 +48,7 @@ function gate(body: 'and' | 'or' | 'xor', inverted: boolean): Drawing {
   const back = body === 'and' ? -24 : body === 'or' ? -25 : -33;
   const shapes = [
     ...(body === 'and' ? AND : OR),
-    ...(body === 'xor' ? ['ARC Normal -160 -64 -31 65 -40 -32 -40 32'] : []),
+    ...(body === 'xor' ? ['ARC Normal -160 -64 -31 65 -40 32 -40 -32'] : []),
     ...line([x0, -16], [back, -16]),
     ...line([x0, 16], [back, 16]),
     ...(inverted ? [bubble(tip + 4, 0), ...line([tip + 8, 0], [32, 0])] : line([tip, 0], [32, 0])),
@@ -114,9 +115,30 @@ const DRAW: Record<string, Drawing> = {
   hc163: box('74HC163', pins('A:3 B:4 C:5 D:6 ENP:7 ENT:10 LOAD_n:9 CLR_n:1 CLK:2^'), pins('QA:14 QB:13 QC:12 QD:11 RCO:15')),
   hc595: box('74HC595', pins('SER:14 SRCLK:11^ SRCLR_n:10 RCLK:12^ OE_n:13'), pins("QA:15 QB:1 QC:2 QD:3 QE:4 QF:5 QG:6 QH:7 QHs:9=QH'")),
   hc4511: box('74HC4511', pins('A:7 B:1 C:2 D:6 LE:5 BI_n:4 LT_n:3'), pins('seg_a:13=a seg_b:12=b seg_c:11=c seg_d:10=d seg_e:9=e seg_f:15=f seg_g:14=g')),
-  button: box('BUTTON', [], pins('y')),
+  // (un pulsador normal abierto: los dos contactos y la tecla encima)
+  button: {
+    pins: { y: [96, 0] },
+    shapes: [
+      'RECTANGLE Normal -64 -32 64 32',
+      ...line([-40, 8], [-20, 8]),
+      bubble(-16, 8),
+      bubble(16, 8),
+      ...line([20, 8], [40, 8]),
+      ...line([-24, -4], [24, -4]),
+      ...line([0, -4], [0, -20]),
+      ...line([-10, -20], [10, -20]),
+      ...line([64, 0], [96, 0]),
+      text(60, 0, 'y', 'Right'),
+    ],
+    name: [0, -40, 'Bottom'],
+  },
   keypad4x4: box('KEYPAD 4×4', pins('R1 R2 R3 R4'), pins('C1 C2 C3 C4')),
 };
+// (las 16 teclas adentro de la caja del teclado, como en uno de membrana)
+'123A456B789C*0#D'.split('').forEach((k, i) => {
+  const [x, y] = [-30 + (i % 4) * 20, -30 + Math.floor(i / 4) * 20];
+  DRAW.keypad4x4.shapes.push(`RECTANGLE Normal ${x - 8} ${y - 8} ${x + 8} ${y + 8}`, text(x, y, k, 'Center', 0));
+});
 
 // setup y hold (src/sim/setupHold.ts): dato, reloj, tsu y th a VCC = 4,5 V, los más exigentes de las
 // hojas de datos de TI y Nexperia

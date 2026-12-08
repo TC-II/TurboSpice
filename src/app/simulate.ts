@@ -2,14 +2,14 @@
 // simula en ngspice (otra vez sin las corrientes de los pines si la matriz quedó singular) y suma
 // a los resultados lo que se calcula después: barridos, Bode del .pz, .meas y gráficos x-y
 import type { AscDoc } from '../asc/model.ts';
-import type { EngineClient, SimOutcome } from '../engine/client.ts';
-import type { SimResult } from '../engine/ngspice.ts';
+import { mergeRuns, type EngineClient, type SimOutcome } from '../engine/client.ts';
+import { workerCount } from '../engine/parallel.ts';
 import { streamPlan } from '../engine/ngspice.ts';
 import { t } from '../i18n/i18n.ts';
 import type { Library } from '../library/library.ts';
 import { prefetchLtspice, type LtspiceIndex } from '../library/ltspiceLib.ts';
 import { withOpHold } from '../netlist/digital.ts';
-import { splitStepRuns } from '../netlist/step.ts';
+import { parallelStepRuns, splitStepRuns } from '../netlist/step.ts';
 import { withStartupRamp } from '../netlist/tongspice.ts';
 import { lineOf } from '../project/project.ts';
 import { biasCommand, biasParams, type Bias } from '../sim/bias.ts';
@@ -82,29 +82,29 @@ export async function runTestbench({ doc, simAsc, lib, ltIndex, engine, unlimite
     // con Icarus (d_cosim) un .step va corrida por corrida, cada una en un motor nuevo: libvvp no se
     // inicializa dos veces (#366). Los plots se renumeran como los del .step de ngspice (tran1, tran2…)
     const icarus = [b.netlist, ...Object.values(b.files)].some((f) => typeof f === 'string' && /ivlng\.so/i.test(f));
-    const parts = icarus ? splitStepRuns(b.netlist) : null;
-    if (!parts || parts.length < 2) return once(b, b.netlist);
-    const merged: SimResult = { plots: [], log: [], errors: [], aborted: false };
-    const count = new Map<string, number>();
-    let ms = 0;
-    for (const part of parts) {
-      const r = await once(b, part);
-      ms += r.ms;
-      for (const p of r.result.plots) {
-        const m = /^([a-z]+)\d+$/i.exec(p.name);
-        const n = m ? (count.get(m[1]) ?? 0) + 1 : 0;
-        if (m) count.set(m[1], n);
-        merged.plots.push(m ? { ...p, name: `${m[1]}${n}` } : p);
+    if (icarus) {
+      const parts = splitStepRuns(b.netlist);
+      if (!parts || parts.length < 2) return once(b, b.netlist);
+      const done: SimOutcome[] = [];
+      for (const part of parts) {
+        const r = await once(b, part);
+        done.push(r);
+        if (r.result.aborted) break;
       }
-      merged.log.push(...r.result.log);
-      merged.errors.push(...r.result.errors.filter((e) => !merged.errors.includes(e)));
-      merged.sizeStop ??= r.result.sizeStop;
-      if (r.result.aborted) {
-        merged.aborted = true;
-        break;
-      }
+      return mergeRuns(done);
     }
-    return { result: merged, ms };
+    // un .step sin comandos propios en el bucle se reparte entre varios motores (#59); «seguir
+    // igual» (hasta llenar la memoria) va en uno solo
+    const workers = unlimited ? 1 : workerCount();
+    const parts = workers > 1 ? parallelStepRuns(b.netlist) : null;
+    if (!parts) return once(b, b.netlist);
+    // (cada motor tiene su memoria: el límite de lo que se guarda se reparte entre los que corren a la vez)
+    const k = Math.min(workers, parts.length);
+    const lim = simLimits(!!streamPlan(b.netlist));
+    const t0 = performance.now();
+    const outs = await engine.simulateMany(parts, b.files, { digital: b.digitalSaves, maxBytes: Math.floor(lim.max / k), project: true }, k);
+    // (el tiempo es el de reloj, no la suma de lo que tardó cada corrida)
+    return { ...mergeRuns(outs), ms: performance.now() - t0 };
   };
   if (!blocking.length && built.slow.length) onSlow?.(built.slow[0].text);
   let { result, ms } = blocking.length ? { result: { plots: [], log: blocking, errors: blocking, aborted: false }, ms: 0 } : await run(built);

@@ -207,3 +207,38 @@ export function splitStepRuns(netlist: string): string[] | null {
   }
   return out;
 }
+
+/**
+ * Las corridas de un .step para repartirlas entre varios motores (#59), o null si no se puede:
+ * sin .step, con una sola corrida, o con comandos del usuario en el bucle o después de él (los del
+ * Estudio, que pueden juntar resultados de varias corridas: `let`, `wrdata`, gráficos…). Cada
+ * corrida es una netlist completa, como en splitStepRuns.
+ */
+export function parallelStepRuns(netlist: string, seed = 1 + Math.floor(Math.random() * 1e6)): string[] | null {
+  const lines = netlist.split('\n');
+  const first = lines.findIndex((l) => /^\s*foreach\s+ts_step\d+\s/i.test(l));
+  if (first < 0) return null;
+  let i = first;
+  while (/^\s*foreach\s+ts_step\d+\s/i.test(lines[i] ?? '')) i++;
+  const loops = i - first;
+  // el cuerpo: sólo lo que arma stepPlan, hasta los `end`
+  const own = /^\s*(alterparam\s|reset\s*$|option\s+temp\s*=|altermod\s|alter\s|run\s*$)/i;
+  for (; own.test(lines[i] ?? ''); i++);
+  for (let d = 0; d < loops; d++, i++) if (!/^\s*end\s*$/i.test(lines[i] ?? '')) return null;
+  for (; i < lines.length && !/^\s*\.endc\b/i.test(lines[i]); i++) if (lines[i].trim()) return null;
+  const runs = splitStepRuns(netlist);
+  return runs && runs.length > 1 ? runs.map((r, k) => withSeed(r, seed, k)) : null;
+}
+
+/**
+ * Cada corrida con su semilla: si no, todas las netlists empiezan igual y un Monte Carlo (unif,
+ * agauss…) sortea lo mismo en todas. Con una semilla puesta por el usuario (`.options seed=`),
+ * esa más el número de corrida: se repite igual la próxima vez.
+ */
+function withSeed(netlist: string, base: number, k: number): string {
+  const re = /^(\s*\.options?\b[^\n]*?\bseed\s*=\s*)(\d+)/im;
+  if (re.test(netlist)) return netlist.replace(re, (_, head: string, v: string) => `${head}${Number(v) + k}`);
+  const nl = netlist.indexOf('\n');
+  const line = `.options seed=${base + k}`;
+  return nl < 0 ? `${netlist}\n${line}` : `${netlist.slice(0, nl + 1)}${line}\n${netlist.slice(nl + 1)}`;
+}

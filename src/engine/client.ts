@@ -27,6 +27,8 @@ export class EngineClient {
   private nextId = 1;
   private pending = new Map<number, Pending>();
   private readyP!: Promise<void>;
+  /** motores de más para repartir las corridas de un .step (#59): se crean al usarlos */
+  private helpers: EngineClient[] = [];
 
   /**
    * @param autoStart levantar el Worker ya; si no, con start() o al primer uso (la app lo
@@ -97,8 +99,59 @@ export class EngineClient {
     return this.request({ type: 'simulate', netlist, files, opts }) as Promise<SimOutcome>;
   }
 
+  /**
+   * Varias netlists independientes (las corridas de un .step, #59), repartidas en cola entre este
+   * motor y `workers − 1` más. Los resultados vuelven en el orden de `netlists`; si una corrida
+   * aborta, no se reparten más (y vuelven sólo las anteriores a ella).
+   */
+  async simulateMany(netlists: string[], files: Record<string, string | Uint8Array> | undefined, opts: SimulateOptions | undefined, workers: number): Promise<SimOutcome[]> {
+    const k = Math.max(1, Math.min(workers, netlists.length));
+    while (this.helpers.length < k - 1) this.helpers.push(new EngineClient(false));
+    const engines: EngineClient[] = [this, ...this.helpers.slice(0, k - 1)];
+    const out: (SimOutcome | undefined)[] = new Array(netlists.length);
+    // progreso de conjunto: corridas terminadas más lo que va de cada una en curso
+    const onStatus = this.onStatus;
+    const partial = new Map<EngineClient, number>();
+    let done = 0;
+    const report = (status: string) => {
+      const now = [...partial.values()].reduce((a, b) => a + b, 0);
+      onStatus?.(t('run {i} of {n}', { i: Math.min(done + partial.size, netlists.length), n: netlists.length }) + (status ? ` · ${status}` : ''), ((done * 100 + now) / netlists.length));
+    };
+    let next = 0;
+    let stop = false;
+    const loop = async (e: EngineClient) => {
+      e.onStatus = (status, percent) => {
+        partial.set(e, percent);
+        report(status);
+      };
+      while (!stop && next < netlists.length) {
+        const i = next++;
+        partial.set(e, 0);
+        const r = await e.simulate(netlists[i], files, opts);
+        partial.delete(e);
+        done++;
+        out[i] = r;
+        if (r.result.aborted) stop = true;
+        report('');
+      }
+    };
+    try {
+      await Promise.all(engines.map(loop));
+    } catch (err) {
+      // una corrida falló: las otras no sirven y siguen ocupando sus motores
+      for (const h of this.helpers) h.dispose();
+      throw err;
+    } finally {
+      this.onStatus = onStatus;
+      for (const h of this.helpers) h.onStatus = undefined;
+    }
+    const firstAbort = out.findIndex((r) => r?.result.aborted);
+    return (firstAbort < 0 ? out : out.slice(0, firstAbort + 1)).filter((r): r is SimOutcome => !!r);
+  }
+
   /** Corta la simulación en curso: termina el Worker y levanta uno nuevo. */
   abort(): void {
+    for (const h of this.helpers) h.dispose();
     this.restart(t('Simulation aborted'));
   }
 
@@ -107,6 +160,7 @@ export class EngineClient {
    * start() posterior lo vuelve a crear.
    */
   dispose(): void {
+    for (const h of this.helpers) h.dispose();
     this.worker?.terminate();
     this.worker = null;
     const orphans = [...this.pending.values()];
@@ -126,4 +180,32 @@ export class EngineClient {
     for (const p of orphans) p.reject(new Error(reason));
     this.spawn();
   }
+}
+
+/**
+ * Las corridas de un .step simuladas por separado, juntas como si fueran una sola simulación: los
+ * plots renumerados como los del .step de ngspice (tran1, tran2…), el log seguido y los errores
+ * sin repetir.
+ */
+export function mergeRuns(parts: SimOutcome[]): SimOutcome {
+  const merged: SimResult = { plots: [], log: [], errors: [], aborted: false };
+  const count = new Map<string, number>();
+  let ms = 0;
+  for (const r of parts) {
+    ms += r.ms;
+    for (const p of r.result.plots) {
+      const m = /^([a-z]+)\d+$/i.exec(p.name);
+      const n = m ? (count.get(m[1]) ?? 0) + 1 : 0;
+      if (m) count.set(m[1], n);
+      merged.plots.push(m ? { ...p, name: `${m[1]}${n}` } : p);
+    }
+    merged.log.push(...r.result.log);
+    merged.errors.push(...r.result.errors.filter((e) => !merged.errors.includes(e)));
+    merged.sizeStop ??= r.result.sizeStop;
+    if (r.result.aborted) {
+      merged.aborted = true;
+      break;
+    }
+  }
+  return { result: merged, ms };
 }

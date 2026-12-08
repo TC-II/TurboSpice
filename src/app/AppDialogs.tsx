@@ -53,6 +53,7 @@ import { simName, type SimList } from '../sim/simList.ts';
 import { applyStudy, applyStudyCode, studyFromDoc } from '../sim/study.ts';
 import { SlideConfirm } from '../ui/SlideConfirm.tsx';
 import { TRACE_WIDTHS, setTraceWidth } from '../waveform/lineWidth.ts';
+import { cores, MAX_WORKERS, setWorkerPref, useWorkerPref, workerCount } from '../engine/parallel.ts';
 import { REPO } from './constants.ts';
 import { ascText } from './helpers.ts';
 import type { Dialog, FileState, HierLevel } from './types.ts';
@@ -127,6 +128,7 @@ export interface AppDialogsProps {
 }
 
 export function AppDialogs(props: AppDialogsProps) {
+  const workers = useWorkerPref();
   const { setDialog, lib, doc, commit, selection, tool, setTool, projectRef, curSub, sim, setMessage } = useSchematic();
   const { dialog, conn, setToolState, shapeStyle, setShapeStyleState, makesCycle, adoptNetlistFor, adoptSymbolFor, partGroups, sweepSubParam } = props;
   const { picking, picker, circuitInfo, studyInfo, allRuns, labels, hiddenRuns, setHiddenRuns, setOverlay } = props;
@@ -441,6 +443,22 @@ export function AppDialogs(props: AppDialogsProps) {
                   value: String(traceW),
                   options: TRACE_WIDTHS.map((w, i) => ({ value: String(w), label: [t('Thin'), t('Medium'), t('Thick')][i] })),
                   onChange: (v) => setTraceWidth(Number(v)),
+                },
+              ],
+            },
+            {
+              title: t('Simulation'),
+              rows: [
+                {
+                  kind: 'choice',
+                  label: t('Parallel engines'),
+                  hint: t('How many runs of a .step (or Monte Carlo) are simulated at the same time; each engine uses its own memory. This computer has {n} cores', { n: cores() }),
+                  value: String(workers),
+                  options: [
+                    { value: '0', label: t('Automatic ({n})', { n: workerCount(0) }) },
+                    ...Array.from({ length: MAX_WORKERS }, (_, i) => ({ value: String(i + 1), label: i ? String(i + 1) : t('1 (one run at a time)') })),
+                  ],
+                  onChange: (v) => setWorkerPref(Number(v)),
                 },
               ],
             },

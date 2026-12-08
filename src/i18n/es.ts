@@ -1616,6 +1616,12 @@ export const es: Record<string, string> = {
   'Rename workbench': 'Renombrar workbench',
   'Show the project panel when the mouse approaches the edge (in select mode)': 'Mostrar el panel del proyecto al acercar el mouse al borde (en modo selección)',
   'Plotter': 'Visor',
+  'Parallel engines': 'Motores en paralelo',
+  'How many runs of a .step (or Monte Carlo) are simulated at the same time; each engine uses its own memory. This computer has {n} cores':
+    'Cuántas corridas de un .step (o de un Monte Carlo) se simulan a la vez; cada motor usa su propia memoria. Esta computadora tiene {n} núcleos',
+  'Automatic ({n})': 'Automático ({n})',
+  '1 (one run at a time)': '1 (de a una corrida)',
+  'run {i} of {n}': 'corrida {i} de {n}',
   'Trace thickness': 'Grosor de las trazas',
   'Thin': 'Fina',
   'Medium': 'Intermedia',

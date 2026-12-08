@@ -1,7 +1,8 @@
 // Operaciones sobre el proyecto (#150, #151, #152): variantes, simulaciones con su propio
 // circuito y corridas. Todas devuelven un proyecto nuevo (no modifican el que reciben).
 import type { AscDoc } from '../asc/model.ts';
-import { writeData } from '../asc/dataText.ts';
+import { readData, writeData } from '../asc/dataText.ts';
+import { pdkChoice, type PdkChoice } from '../library/pdk.ts';
 import { parseAsc } from '../asc/parse.ts';
 import { serializeAsc } from '../asc/serialize.ts';
 import { removeAnalysis } from '../schematic/directivesEdit.ts';
@@ -114,7 +115,10 @@ export function cornerSims(p: Project, simId: string, name: string, corner: stri
       (c): Sim => ({
         id: newId('s'),
         name: named(c),
-        asc: serializeAsc(writeData(parseAsc(src.asc), 'pdk', c === 'tt' ? undefined : { corner: c })),
+        asc: (() => {
+          const d = parseAsc(src.asc);
+          return serializeAsc(writeData(d, 'pdk', pdkChoice({ ...((readData(d, 'pdk') as PdkChoice | undefined) ?? {}), corner: c })));
+        })(),
         ...(src.view ? { view: structuredClone(src.view) } : {}),
         ...(src.group ? { group: src.group } : {}),
         runs: [],

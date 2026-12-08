@@ -591,6 +591,7 @@ for (const pdk of [
   const groups = [
     { id: newId('g'), name: pdk.nmos },
     { id: newId('g'), name: 'CMOS inverter' },
+    { id: newId('g'), name: 'Monte Carlo (mismatch)' },
   ];
   // la esquina, como la elige la barra de simulación (;.pdk, sin directiva .lib)
   const corner = (d: AscDoc, c: string): AscDoc => writeData(d, 'pdk', { corner: c });
@@ -599,6 +600,28 @@ for (const pdk of [
   const inv = parseAsc(readFileSync(`examples/pdk/${pdk.inverter}.asc`, 'utf8'));
   const vtc: SimView = { panes: [{ traces: [{ expr: 'V(out)', color: '#1c7ed6' }] }], active: 0, plot: 'dc1' };
   const pulse = setAnalysisLine(hideWaveValues(setVal(inv, 'V2', `PULSE(0 ${pdk.vdd} 0.5n 50p 50p 1n 2n)`)), '.tran 4n');
+  // Monte Carlo de mismatch: el inversor con el botón «mismatch» de la barra y 40 corridas; cada una
+  // sortea otro desvío de los dos MOS y el umbral de conmutación (VM) se mueve
+  const half = String(Number(pdk.vdd) / 2);
+  const mc: AscDoc = writeData(
+    {
+      ...inv,
+      texts: [
+        ...inv.texts,
+        { x: 16, y: 496, align: 'Left', size: 2, kind: 'directive', text: `.param run=1\\n.step param run 1 40 1\\n.meas dc vm FIND V(in) WHEN V(out)=${half}` },
+        {
+          x: 16,
+          y: 600,
+          align: 'Left',
+          size: 2,
+          kind: 'comment',
+          text: 'With «mismatch» on in the simulation bar, each transistor draws its own deviation, and each of the 40 runs of the .step draws again. The .meas gives the switching threshold VM of each run.',
+        },
+      ],
+    },
+    'pdk',
+    { mismatch: true },
+  );
   const sims: Sim[] = [
     bench(0, 'ID against VDS (tt)', nfet, { panes: [{ traces: [{ expr: '-I(VD)', color: '#1c7ed6' }] }], active: 0, plot: 'dc1' }),
     bench(0, 'ID against VDS (ff)', corner(nfet, 'ff'), { panes: [{ traces: [{ expr: '-I(VD)', color: '#e8590c' }] }], active: 0, plot: 'dc1' }),
@@ -618,6 +641,7 @@ for (const pdk of [
       active: 0,
       plot: 'tran1',
     }),
+    bench(2, 'Transfer curve, 40 runs', mc, vtc),
   ];
   const project: Project = {
     name: pdk.name,

@@ -4,7 +4,7 @@ import type { AscDoc } from '../asc/model.ts';
 import { readData, writeData } from '../asc/dataText.ts';
 import { effectiveAttrs } from '../asc/resolve.ts';
 import type { Library } from '../library/library.ts';
-import { PDK_CORNERS, pdkLib, pdkOfSymbols } from '../library/pdk.ts';
+import { PDK_CORNERS, pdkChoice, pdkLib, pdkOfSymbols, type PdkChoice } from '../library/pdk.ts';
 import type { Connectivity } from '../netlist/connectivity.ts';
 import { spiceName } from '../netlist/spiceName.ts';
 import type { CircuitInfo } from '../schematic/simDialogs.tsx';
@@ -20,13 +20,15 @@ export function pdkBarOf(doc: AscDoc, commit: (d: AscDoc) => void) {
   }
   const name = pdkOfSymbols(doc.symbols.map((x) => x.type)) ?? fixed?.name;
   if (!name) return undefined;
-  const chosen = (readData(doc, 'pdk') as { corner?: string } | undefined)?.corner;
+  const saved = (readData(doc, 'pdk') as PdkChoice | undefined) ?? {};
   return {
     name,
-    corner: fixed?.corner ?? chosen ?? 'tt',
+    corner: fixed?.corner ?? saved.corner ?? 'tt',
     corners: PDK_CORNERS,
     fixed: fixed?.corner ? fixed.line : undefined,
-    onChange: (corner: string) => commit(writeData(doc, 'pdk', corner === 'tt' ? undefined : { corner })),
+    onChange: (corner: string) => commit(writeData(doc, 'pdk', pdkChoice({ ...saved, corner }))),
+    mismatch: !!saved.mismatch,
+    onMismatch: (mismatch: boolean) => commit(writeData(doc, 'pdk', pdkChoice({ ...saved, mismatch }))),
   };
 }
 

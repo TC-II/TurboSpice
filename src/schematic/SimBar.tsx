@@ -264,7 +264,7 @@ export function SimBar({
    * El circuito usa un PDK (docs/pdk.md): su esquina se elige acá. `fixed`: la fija una directiva
    * .lib del esquemático (el texto de la directiva, para el tooltip).
    */
-  pdk?: { name: string; corner: string; corners: readonly string[]; fixed?: string; onChange(corner: string): void };
+  pdk?: { name: string; corner: string; corners: readonly string[]; fixed?: string; onChange(corner: string): void; mismatch: boolean; onMismatch(on: boolean): void };
   /** crear un testbench por esquina del PDK */
   onAllCorners?(): void;
   /** abrir el Studio */
@@ -378,6 +378,15 @@ export function SimBar({
               {c}
             </button>
           ))}
+          <button
+            type="button"
+            className={`sb-pdk-mm${pdk.mismatch ? ' active' : ''}`}
+            aria-pressed={pdk.mismatch}
+            title={t('Mismatch: each transistor gets its own random deviation (larger W·L, smaller deviation). With a .step, each run draws again: a mismatch Monte Carlo')}
+            onClick={() => pdk.onMismatch(!pdk.mismatch)}
+          >
+            {t('mismatch')}
+          </button>
           {onAllCorners && (
             <button
               type="button"

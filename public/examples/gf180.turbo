@@ -5,22 +5,26 @@
  "created": "2026-10-22T17:00:00.000Z",
  "modified": "2026-10-22T17:00:00.000Z",
  "files": [],
- "activeTestbench": "smvzpkfeu3h",
+ "activeTestbench": "smxe4zc6m3b",
  "groups": [
   {
-   "id": "gmvzpkfeu3f",
+   "id": "gmxe4zc6m38",
    "name": "NMOS curves"
   },
   {
-   "id": "gmvzpkfeu3g",
+   "id": "gmxe4zc6m39",
    "name": "CMOS inverter"
+  },
+  {
+   "id": "gmxe4zc6m3a",
+   "name": "Monte Carlo (mismatch)"
   }
  ],
  "testbenches": [
   {
-   "id": "smvzpkfeu3h",
+   "id": "smxe4zc6m3b",
    "name": "ID against VDS (tt)",
-   "group": "gmvzpkfeu3f",
+   "group": "gmxe4zc6m38",
    "current": "sha256:81035ca99cc0161fb69feba89a7f8e893ab362e0268d7d95d903653c23f51a3d",
    "view": {
     "panes": [
@@ -39,9 +43,9 @@
    "runs": []
   },
   {
-   "id": "smvzpkfeu3i",
+   "id": "smxe4zc6m3c",
    "name": "ID against VDS (ff)",
-   "group": "gmvzpkfeu3f",
+   "group": "gmxe4zc6m38",
    "current": "sha256:6b9b9e5c055587e65612ce5a651f4de6c3b2aa00b16aa81625aaa682cc0dff62",
    "view": {
     "panes": [
@@ -60,9 +64,9 @@
    "runs": []
   },
   {
-   "id": "smvzpkfeu3j",
+   "id": "smxe4zc6m3d",
    "name": "ID against VDS (ss)",
-   "group": "gmvzpkfeu3f",
+   "group": "gmxe4zc6m38",
    "current": "sha256:83d504c3bf99af9e6087a929ce6381c93d9893759dd7d09d9ba91804f1f64e10",
    "view": {
     "panes": [
@@ -81,9 +85,9 @@
    "runs": []
   },
   {
-   "id": "smvzpkfeu3k",
+   "id": "smxe4zc6m3e",
    "name": "Transfer curve (tt)",
-   "group": "gmvzpkfeu3g",
+   "group": "gmxe4zc6m39",
    "current": "sha256:4658f9a9d0277d6714b6fd9527ed5efa4429c486c9a2835d33bd1390cd3558f4",
    "view": {
     "panes": [
@@ -102,9 +106,9 @@
    "runs": []
   },
   {
-   "id": "smvzpkfeu3l",
+   "id": "smxe4zc6m3f",
    "name": "Transfer curve (ff)",
-   "group": "gmvzpkfeu3g",
+   "group": "gmxe4zc6m39",
    "current": "sha256:9d4282bfa7abe621329c54685b4c631a9f2300812a108ed85d3e09566fccd584",
    "view": {
     "panes": [
@@ -123,9 +127,9 @@
    "runs": []
   },
   {
-   "id": "smvzpkfeu3m",
+   "id": "smxe4zc6m3g",
    "name": "Transfer curve (ss)",
-   "group": "gmvzpkfeu3g",
+   "group": "gmxe4zc6m39",
    "current": "sha256:9ae9feb4a5d7481758eec922a2b7bc3bc8781cddc236d15e55d92f0ae7797311",
    "view": {
     "panes": [
@@ -144,9 +148,9 @@
    "runs": []
   },
   {
-   "id": "smvzpkfeu3n",
+   "id": "smxe4zc6m3h",
    "name": "Step response (tt)",
-   "group": "gmvzpkfeu3g",
+   "group": "gmxe4zc6m39",
    "current": "sha256:90f989bbf5acb3ec02e443fa1ae4450458d7c5c6f425412bc29a05788f9ba103",
    "view": {
     "panes": [
@@ -167,6 +171,27 @@
     "plot": "tran1"
    },
    "runs": []
+  },
+  {
+   "id": "smxe4zc6m3i",
+   "name": "Transfer curve, 40 runs",
+   "group": "gmxe4zc6m3a",
+   "current": "sha256:072af00ff07dbbecc06214923022c50ef38ffbcb1d9576953b6917975df4e04c",
+   "view": {
+    "panes": [
+     {
+      "traces": [
+       {
+        "expr": "V(out)",
+        "color": "#1c7ed6"
+       }
+      ]
+     }
+    ],
+    "active": 0,
+    "plot": "dc1"
+   },
+   "runs": []
   }
  ],
  "blobs": {
@@ -176,6 +201,7 @@
   "sha256:4658f9a9d0277d6714b6fd9527ed5efa4429c486c9a2835d33bd1390cd3558f4": "Version 4\r\nSHEET 1 880 680\r\nWIRE 448 128 448 144\r\nWIRE 480 128 448 128\r\nWIRE 480 192 480 128\r\nWIRE 448 192 480 192\r\nWIRE 352 160 400 160\r\nWIRE 352 256 352 160\r\nWIRE 352 368 352 256\r\nWIRE 400 368 352 368\r\nWIRE 304 256 352 256\r\nWIRE 448 256 448 240\r\nWIRE 448 288 448 256\r\nWIRE 544 256 448 256\r\nWIRE 448 400 448 384\r\nWIRE 480 400 448 400\r\nWIRE 480 336 480 400\r\nWIRE 448 336 480 336\r\nWIRE 16 112 16 160\r\nWIRE 128 112 128 160\r\nFLAG 448 128 vdd\r\nFLAG 304 256 in\r\nFLAG 544 256 out\r\nFLAG 448 400 0\r\nFLAG 16 112 vdd\r\nFLAG 16 240 0\r\nFLAG 128 112 in\r\nFLAG 128 240 0\r\nSYMBOL gf180\\pfet_03v3 400 240 M180\r\nWINDOW 0 88 80 Left 2\r\nWINDOW 3 88 40 Left 2\r\nWINDOW 39 88 16 Left 2\r\nSYMATTR InstName XM1\r\nSYMATTR SpiceLine W=2u L=0.28u nf=1\r\nSYMBOL gf180\\nfet_03v3 400 288 R0\r\nWINDOW 0 88 32 Left 2\r\nWINDOW 3 88 72 Left 2\r\nWINDOW 39 88 96 Left 2\r\nSYMATTR InstName XM2\r\nSYMBOL voltage 16 144 R0\r\nSYMATTR InstName V1\r\nSYMATTR Value 3.3\r\nSYMBOL voltage 128 144 R0\r\nSYMATTR InstName V2\r\nSYMATTR Value 1.65\r\nTEXT 16 456 Left 2 !.dc V2 0 3.3 0.01\r\n",
   "sha256:9d4282bfa7abe621329c54685b4c631a9f2300812a108ed85d3e09566fccd584": "Version 4\r\nSHEET 1 880 680\r\nWIRE 448 128 448 144\r\nWIRE 480 128 448 128\r\nWIRE 480 192 480 128\r\nWIRE 448 192 480 192\r\nWIRE 352 160 400 160\r\nWIRE 352 256 352 160\r\nWIRE 352 368 352 256\r\nWIRE 400 368 352 368\r\nWIRE 304 256 352 256\r\nWIRE 448 256 448 240\r\nWIRE 448 288 448 256\r\nWIRE 544 256 448 256\r\nWIRE 448 400 448 384\r\nWIRE 480 400 448 400\r\nWIRE 480 336 480 400\r\nWIRE 448 336 480 336\r\nWIRE 16 112 16 160\r\nWIRE 128 112 128 160\r\nFLAG 448 128 vdd\r\nFLAG 304 256 in\r\nFLAG 544 256 out\r\nFLAG 448 400 0\r\nFLAG 16 112 vdd\r\nFLAG 16 240 0\r\nFLAG 128 112 in\r\nFLAG 128 240 0\r\nSYMBOL gf180\\pfet_03v3 400 240 M180\r\nWINDOW 0 88 80 Left 2\r\nWINDOW 3 88 40 Left 2\r\nWINDOW 39 88 16 Left 2\r\nSYMATTR InstName XM1\r\nSYMATTR SpiceLine W=2u L=0.28u nf=1\r\nSYMBOL gf180\\nfet_03v3 400 288 R0\r\nWINDOW 0 88 32 Left 2\r\nWINDOW 3 88 72 Left 2\r\nWINDOW 39 88 96 Left 2\r\nSYMATTR InstName XM2\r\nSYMBOL voltage 16 144 R0\r\nSYMATTR InstName V1\r\nSYMATTR Value 3.3\r\nSYMBOL voltage 128 144 R0\r\nSYMATTR InstName V2\r\nSYMATTR Value 1.65\r\nTEXT 16 456 Left 2 !.dc V2 0 3.3 0.01\r\nTEXT -48 640 Left 0 ;.pdk eyJjb3JuZXIiOiJmZiJ9\r\n",
   "sha256:9ae9feb4a5d7481758eec922a2b7bc3bc8781cddc236d15e55d92f0ae7797311": "Version 4\r\nSHEET 1 880 680\r\nWIRE 448 128 448 144\r\nWIRE 480 128 448 128\r\nWIRE 480 192 480 128\r\nWIRE 448 192 480 192\r\nWIRE 352 160 400 160\r\nWIRE 352 256 352 160\r\nWIRE 352 368 352 256\r\nWIRE 400 368 352 368\r\nWIRE 304 256 352 256\r\nWIRE 448 256 448 240\r\nWIRE 448 288 448 256\r\nWIRE 544 256 448 256\r\nWIRE 448 400 448 384\r\nWIRE 480 400 448 400\r\nWIRE 480 336 480 400\r\nWIRE 448 336 480 336\r\nWIRE 16 112 16 160\r\nWIRE 128 112 128 160\r\nFLAG 448 128 vdd\r\nFLAG 304 256 in\r\nFLAG 544 256 out\r\nFLAG 448 400 0\r\nFLAG 16 112 vdd\r\nFLAG 16 240 0\r\nFLAG 128 112 in\r\nFLAG 128 240 0\r\nSYMBOL gf180\\pfet_03v3 400 240 M180\r\nWINDOW 0 88 80 Left 2\r\nWINDOW 3 88 40 Left 2\r\nWINDOW 39 88 16 Left 2\r\nSYMATTR InstName XM1\r\nSYMATTR SpiceLine W=2u L=0.28u nf=1\r\nSYMBOL gf180\\nfet_03v3 400 288 R0\r\nWINDOW 0 88 32 Left 2\r\nWINDOW 3 88 72 Left 2\r\nWINDOW 39 88 96 Left 2\r\nSYMATTR InstName XM2\r\nSYMBOL voltage 16 144 R0\r\nSYMATTR InstName V1\r\nSYMATTR Value 3.3\r\nSYMBOL voltage 128 144 R0\r\nSYMATTR InstName V2\r\nSYMATTR Value 1.65\r\nTEXT 16 456 Left 2 !.dc V2 0 3.3 0.01\r\nTEXT -48 640 Left 0 ;.pdk eyJjb3JuZXIiOiJzcyJ9\r\n",
-  "sha256:90f989bbf5acb3ec02e443fa1ae4450458d7c5c6f425412bc29a05788f9ba103": "Version 4\r\nSHEET 1 880 680\r\nWIRE 448 128 448 144\r\nWIRE 480 128 448 128\r\nWIRE 480 192 480 128\r\nWIRE 448 192 480 192\r\nWIRE 352 160 400 160\r\nWIRE 352 256 352 160\r\nWIRE 352 368 352 256\r\nWIRE 400 368 352 368\r\nWIRE 304 256 352 256\r\nWIRE 448 256 448 240\r\nWIRE 448 288 448 256\r\nWIRE 544 256 448 256\r\nWIRE 448 400 448 384\r\nWIRE 480 400 448 400\r\nWIRE 480 336 480 400\r\nWIRE 448 336 480 336\r\nWIRE 16 112 16 160\r\nWIRE 128 112 128 160\r\nFLAG 448 128 vdd\r\nFLAG 304 256 in\r\nFLAG 544 256 out\r\nFLAG 448 400 0\r\nFLAG 16 112 vdd\r\nFLAG 16 240 0\r\nFLAG 128 112 in\r\nFLAG 128 240 0\r\nSYMBOL gf180\\pfet_03v3 400 240 M180\r\nWINDOW 0 88 80 Left 2\r\nWINDOW 3 88 40 Left 2\r\nWINDOW 39 88 16 Left 2\r\nSYMATTR InstName XM1\r\nSYMATTR SpiceLine W=2u L=0.28u nf=1\r\nSYMBOL gf180\\nfet_03v3 400 288 R0\r\nWINDOW 0 88 32 Left 2\r\nWINDOW 3 88 72 Left 2\r\nWINDOW 39 88 96 Left 2\r\nSYMATTR InstName XM2\r\nSYMBOL voltage 16 144 R0\r\nSYMATTR InstName V1\r\nSYMATTR Value 3.3\r\nSYMBOL voltage 128 144 R0\r\nWINDOW 3 24 96 Invisible 2\r\nSYMATTR InstName V2\r\nSYMATTR Value PULSE(0 3.3 0.5n 50p 50p 1n 2n)\r\nTEXT 16 456 Left 2 !.tran 4n\r\n"
+  "sha256:90f989bbf5acb3ec02e443fa1ae4450458d7c5c6f425412bc29a05788f9ba103": "Version 4\r\nSHEET 1 880 680\r\nWIRE 448 128 448 144\r\nWIRE 480 128 448 128\r\nWIRE 480 192 480 128\r\nWIRE 448 192 480 192\r\nWIRE 352 160 400 160\r\nWIRE 352 256 352 160\r\nWIRE 352 368 352 256\r\nWIRE 400 368 352 368\r\nWIRE 304 256 352 256\r\nWIRE 448 256 448 240\r\nWIRE 448 288 448 256\r\nWIRE 544 256 448 256\r\nWIRE 448 400 448 384\r\nWIRE 480 400 448 400\r\nWIRE 480 336 480 400\r\nWIRE 448 336 480 336\r\nWIRE 16 112 16 160\r\nWIRE 128 112 128 160\r\nFLAG 448 128 vdd\r\nFLAG 304 256 in\r\nFLAG 544 256 out\r\nFLAG 448 400 0\r\nFLAG 16 112 vdd\r\nFLAG 16 240 0\r\nFLAG 128 112 in\r\nFLAG 128 240 0\r\nSYMBOL gf180\\pfet_03v3 400 240 M180\r\nWINDOW 0 88 80 Left 2\r\nWINDOW 3 88 40 Left 2\r\nWINDOW 39 88 16 Left 2\r\nSYMATTR InstName XM1\r\nSYMATTR SpiceLine W=2u L=0.28u nf=1\r\nSYMBOL gf180\\nfet_03v3 400 288 R0\r\nWINDOW 0 88 32 Left 2\r\nWINDOW 3 88 72 Left 2\r\nWINDOW 39 88 96 Left 2\r\nSYMATTR InstName XM2\r\nSYMBOL voltage 16 144 R0\r\nSYMATTR InstName V1\r\nSYMATTR Value 3.3\r\nSYMBOL voltage 128 144 R0\r\nWINDOW 3 24 96 Invisible 2\r\nSYMATTR InstName V2\r\nSYMATTR Value PULSE(0 3.3 0.5n 50p 50p 1n 2n)\r\nTEXT 16 456 Left 2 !.tran 4n\r\n",
+  "sha256:072af00ff07dbbecc06214923022c50ef38ffbcb1d9576953b6917975df4e04c": "Version 4\r\nSHEET 1 880 680\r\nWIRE 448 128 448 144\r\nWIRE 480 128 448 128\r\nWIRE 480 192 480 128\r\nWIRE 448 192 480 192\r\nWIRE 352 160 400 160\r\nWIRE 352 256 352 160\r\nWIRE 352 368 352 256\r\nWIRE 400 368 352 368\r\nWIRE 304 256 352 256\r\nWIRE 448 256 448 240\r\nWIRE 448 288 448 256\r\nWIRE 544 256 448 256\r\nWIRE 448 400 448 384\r\nWIRE 480 400 448 400\r\nWIRE 480 336 480 400\r\nWIRE 448 336 480 336\r\nWIRE 16 112 16 160\r\nWIRE 128 112 128 160\r\nFLAG 448 128 vdd\r\nFLAG 304 256 in\r\nFLAG 544 256 out\r\nFLAG 448 400 0\r\nFLAG 16 112 vdd\r\nFLAG 16 240 0\r\nFLAG 128 112 in\r\nFLAG 128 240 0\r\nSYMBOL gf180\\pfet_03v3 400 240 M180\r\nWINDOW 0 88 80 Left 2\r\nWINDOW 3 88 40 Left 2\r\nWINDOW 39 88 16 Left 2\r\nSYMATTR InstName XM1\r\nSYMATTR SpiceLine W=2u L=0.28u nf=1\r\nSYMBOL gf180\\nfet_03v3 400 288 R0\r\nWINDOW 0 88 32 Left 2\r\nWINDOW 3 88 72 Left 2\r\nWINDOW 39 88 96 Left 2\r\nSYMATTR InstName XM2\r\nSYMBOL voltage 16 144 R0\r\nSYMATTR InstName V1\r\nSYMATTR Value 3.3\r\nSYMBOL voltage 128 144 R0\r\nSYMATTR InstName V2\r\nSYMATTR Value 1.65\r\nTEXT 16 456 Left 2 !.dc V2 0 3.3 0.01\r\nTEXT 16 496 Left 2 !.param run=1\\n.step param run 1 40 1\\n.meas dc vm FIND V(in) WHEN V(out)=1.65\r\nTEXT 16 600 Left 2 ;With «mismatch» on in the simulation bar, each transistor draws its own deviation, and each of the 40 runs of the .step draws again. The .meas gives the switching threshold VM of each run.\r\nTEXT -48 784 Left 0 ;.pdk eyJtaXNtYXRjaCI6dHJ1ZX0=\r\n"
  }
 }

@@ -176,11 +176,25 @@ export function resample(xs: Float64Array, ys: Float64Array, xd: Float64Array): 
  * Corridas del mismo análisis que conviene superponer (tran1, tran2… generadas por un
  * barrido en .control). Devuelve [plot] si no hay otras o si el eje no es monótono.
  */
+/** el eje va siempre para el mismo lado (un .dc de una fuente, ascendente o descendente) */
+function monotonic(x: Float64Array): boolean {
+  let up = true;
+  let down = true;
+  for (let i = 1; i < x.length; i++) {
+    if (x[i] < x[i - 1]) up = false;
+    if (x[i] > x[i - 1]) down = false;
+  }
+  return up || down;
+}
+
 export function sameRuns(plots: SimPlot[], plot: SimPlot): SimPlot[] {
   const m = /^([a-z]+)\d+$/i.exec(plot.name);
   const sc = scaleOf(plot);
-  if (!m || !sc || sc.name.endsWith('-sweep')) return [plot];
+  if (!m || !sc) return [plot];
   const runs = plots.filter((p) => new RegExp(`^${m[1]}\\d+$`, 'i').test(p.name) && scaleOf(p)?.name === sc.name);
+  // un .dc con .step (el Monte Carlo de una curva de transferencia) también, si el eje va en un
+  // solo sentido: uno anidado de dos fuentes vuelve a empezar y no se superpone
+  if (sc.name.endsWith('-sweep') && !runs.every((p) => monotonic(scaleOf(p)!.real))) return [plot];
   return runs.length > 1 ? runs : [plot];
 }
 

@@ -1617,6 +1617,11 @@ export const es: Record<string, string> = {
   'Show the project panel when the mouse approaches the edge (in select mode)': 'Mostrar el panel del proyecto al acercar el mouse al borde (en modo selección)',
   'Plotter': 'Visor',
   'Parallel engines': 'Motores en paralelo',
+  'mismatch': 'mismatch',
+  'with mismatch': 'con mismatch',
+  'without mismatch': 'sin mismatch',
+  'Mismatch: each transistor gets its own random deviation (larger W·L, smaller deviation). With a .step, each run draws again: a mismatch Monte Carlo':
+    'Mismatch: cada transistor tiene su propio desvío al azar (más W·L, menos desvío). Con un .step, cada corrida sortea de nuevo: un Monte Carlo de mismatch',
   'How many runs of a .step (or Monte Carlo) are simulated at the same time; each engine uses its own memory. This computer has {n} cores':
     'Cuántas corridas de un .step (o de un Monte Carlo) se simulan a la vez; cada motor usa su propia memoria. Esta computadora tiene {n} núcleos',
   'Automatic ({n})': 'Automático ({n})',

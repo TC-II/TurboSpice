@@ -31,6 +31,27 @@ export type PdkName = (typeof PDKS)[number];
 /** Las esquinas de los dos PDK (las que arma scripts/build-pdk*.ts) */
 export const PDK_CORNERS = ['tt', 'ff', 'ss', 'sf', 'fs'] as const;
 
+/**
+ * El interruptor del mismatch de cada PDK: con él en 1, cada MOS sortea su desvío (vth0, toxe…,
+ * con σ ∝ 1/√(W·L), Pelgrom) al leer la netlist. Va después de los modelos y los pisa; con un
+ * .step, cada corrida sortea de nuevo (Monte Carlo de mismatch).
+ */
+export const PDK_MISMATCH: Record<PdkName, string> = { sky130: 'mc_mm_switch', gf180: 'sw_stat_mismatch' };
+
+/** Lo que se guarda en el .asc (;.pdk): la esquina elegida en la barra y si va con mismatch */
+export interface PdkChoice {
+  corner?: string;
+  mismatch?: boolean;
+}
+
+/** ;.pdk sin lo que vale por omisión (tt, sin mismatch): undefined si no queda nada */
+export function pdkChoice(c: PdkChoice): PdkChoice | undefined {
+  const out: PdkChoice = {};
+  if (c.corner && c.corner !== 'tt') out.corner = c.corner;
+  if (c.mismatch) out.mismatch = true;
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** El PDK de un símbolo de la librería («sky130\\nfet_01v8» → sky130), si es de uno */
 export function pdkOfSymbol(type: string): PdkName | undefined {
   const dir = type.replace(/\\/g, '/').split('/').slice(-2, -1)[0]?.toLowerCase();

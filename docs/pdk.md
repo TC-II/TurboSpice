@@ -36,6 +36,14 @@ Vienen de **open_pdks**, los mismos que usan xschem y los tutoriales, con sus no
   al principio, cuando el circuito tiene un símbolo de PDK. Se guarda en el `.asc` de cada testbench
   como dato oculto (`;.pdk`, `src/asc/dataText.ts`; tt no se guarda), así que viaja con él, cuenta
   como cambio del circuito y aparece en el historial de corridas («esquina ss»).
+- **Mismatch (Monte Carlo).** El botón «mismatch» de la barra, al lado de las esquinas, prende el
+  mismatch de los MOS: agrega `.param mc_mm_switch=1` (sky130) o `.param sw_stat_mismatch=1` (gf180)
+  después de los modelos, que pisa el 0 de la esquina. Cada instancia sortea su desvío (`vth0`,
+  `toxe`… con σ ∝ 1/√(W·L)) al leer la netlist; con un `.step` (`.step param run 1 40 1`), cada
+  corrida sortea de nuevo. Se guarda en `;.pdk` (`{"mismatch":true}`) y vale con cualquier esquina.
+  Con el `.step` repartido entre varios motores (#59) cada corrida lleva su `.options seed=`; en un
+  solo motor, una semilla fija repite el mismo sorteo en todas (ngspice la vuelve a aplicar en cada
+  `reset`). Ejemplo: «Monte Carlo (mismatch)» en los proyectos sky130 y gf180.
 - También vale escribirla: `.lib sky130 <esquina>`, `.lib gf180 <esquina>` o las líneas de xschem
   y los tutoriales (`.lib /…/sky130.lib.spice tt`; `.include /…/design.ngspice` y
   `.lib /…/sm141064.ngspice typical`, o `.spice`; las de `res_typical`, `bjt_typical`… no cambian la
@@ -88,6 +96,11 @@ Vienen de **open_pdks**, los mismos que usan xschem y los tutoriales, con sus no
   de RF, `special_*`) se saltean: su mapa no está probado.
 
 ## Pendiente
+
+- Monte Carlo de **proceso** (variación global, no por instancia): en sky130 es `.lib mc`
+  (`mc_pr_switch=1` con `parameters/critical.spice` y `montecarlo.spice`) y en gf180 la sección
+  `statistical` (`sw_stat_global`). Ninguna de las dos se traduce todavía: pisar el interruptor
+  desde el circuito no alcanza, hace falta cargar esos archivos en lugar de la esquina.
 
 - Curvas de todas las esquinas superpuestas en una sola simulación (hoy, el botón «All» de la barra crea un testbench por esquina: `.step` no sirve, cada esquina carga otros modelos).
 - Los símbolos usan los gráficos de línea de los base (sin skin SVG).

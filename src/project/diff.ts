@@ -103,6 +103,8 @@ export function diffCircuits(prev: AscDoc, next: AscDoc): CircuitDiff {
   // la esquina del PDK (;.pdk, elegida en la barra de simulación) sí cambia el circuito
   const cornerOf = (d: AscDoc) => (readData(d, 'pdk') as { corner?: string } | undefined)?.corner ?? 'tt';
   if (cornerOf(prev) !== cornerOf(next)) parts.push(t('corner {c}', { c: cornerOf(next) }));
+  const mismatchOf = (d: AscDoc) => !!(readData(d, 'pdk') as { mismatch?: boolean } | undefined)?.mismatch;
+  if (mismatchOf(prev) !== mismatchOf(next)) parts.push(mismatchOf(next) ? t('with mismatch') : t('without mismatch'));
 
   const same = !parts.length;
   return { symbols, wires, flags, texts, removed: { symbols: removedSyms, wires: wiresRemoved }, summary: same ? t('no changes') : parts.join(', '), same };

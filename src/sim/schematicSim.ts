@@ -15,7 +15,7 @@ import { ANALYSIS_LINE } from './analyses.ts';
 import { checkSimSize, type SizeProblem } from './estimate.ts';
 import { t } from '../i18n/i18n.ts';
 import { hierDevice } from './context.ts';
-import { isPdkDevice, loadPdk, pdkDevices, pdkLib, pdkLibsIn, pdkNames, pdkOfSymbols, type PdkIndex } from '../library/pdk.ts';
+import { isPdkDevice, loadPdk, pdkDevices, pdkLib, pdkLibsIn, pdkNames, pdkOfSymbols, PDK_MISMATCH, type PdkChoice, type PdkIndex, type PdkName } from '../library/pdk.ts';
 import { readData } from '../asc/dataText.ts';
 import { deviceParams, deviceRefs } from './deviceParams.ts';
 import { digitalNodes, refVectors, saveSelection, textRefs } from './saves.ts';
@@ -60,7 +60,7 @@ async function pdkModels(ng: NgspiceNetlist, netlist: string, files: Record<stri
   if (!index.corners.some((c) => c.name === corner)) {
     throw new Error(t('{pdk} has no corner "{corner}" (available: {list})', { pdk: name, corner, list: index.corners.map((c) => c.name).join(', ') }));
   }
-  return loadPdk(index, corner, devices, `${PDK_DIR}/${name}`, (rel) => fetchPdkFile(`${name}/${rel}`));
+  return { name: name as PdkName, ...(await loadPdk(index, corner, devices, `${PDK_DIR}/${name}`, (rel) => fetchPdkFile(`${name}/${rel}`))) };
 }
 
 export async function fetchModelFile(rel: string): Promise<string> {
@@ -114,7 +114,7 @@ export async function buildSimulation(doc: AscDoc, lib: Library, title: string, 
   // por el nombre como los sky130_fd_pr__…): definidos, sin aviso de modelo que falta
   const directives = [...lt.texts, ...lt.blocks.flatMap((b) => b.lt.texts)].map((tt) => tt.text.split('\\n').join('\n')).join('\n');
   const fromSymbols = pdkOfSymbols(doc.symbols.map((x) => x.type));
-  const corner = (readData(doc, 'pdk') as { corner?: string } | undefined)?.corner;
+  const { corner, mismatch } = (readData(doc, 'pdk') as PdkChoice | undefined) ?? {};
   const wanted = [...new Set([...pdkLibsIn(directives), ...(fromSymbols ? [fromSymbols] : [])])];
   const inPdk = new Set((await Promise.all(wanted.map(pdkIndex))).flatMap((i) => [...pdkNames(i)]));
   const ng = toNgspice(lt, title, {
@@ -201,7 +201,9 @@ export async function buildSimulation(doc: AscDoc, lib: Library, title: string, 
   const pdk = await pdkModels(ng, netlist, prep.files, fromSymbols, corner);
   let files = prep.files;
   if (pdk) {
-    netlist = netlist.replace(/\n/, `\n${pdk.includes.join('\n')}\n`);
+    // el mismatch (botón de la barra) va después de los modelos: pisa el 0 de la esquina
+    const mm = mismatch ? [`.param ${PDK_MISMATCH[pdk.name]}=1`] : [];
+    netlist = netlist.replace(/\n/, `\n${[...pdk.includes, ...mm].join('\n')}\n`);
     files = { ...files, ...pdk.files };
   }
   const missingSymbols = [...new Set(lt.warnings.flatMap((w) => missingSymbolIn(w) ?? []))];

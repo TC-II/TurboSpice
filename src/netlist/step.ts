@@ -214,7 +214,7 @@ export function splitStepRuns(netlist: string): string[] | null {
  * Estudio, que pueden juntar resultados de varias corridas: `let`, `wrdata`, gráficos…). Cada
  * corrida es una netlist completa, como en splitStepRuns.
  */
-export function parallelStepRuns(netlist: string, seed = 1 + Math.floor(Math.random() * 1e6)): string[] | null {
+export function parallelStepRuns(netlist: string, seed = 1): string[] | null {
   const lines = netlist.split('\n');
   const first = lines.findIndex((l) => /^\s*foreach\s+ts_step\d+\s/i.test(l));
   if (first < 0) return null;
@@ -227,12 +227,17 @@ export function parallelStepRuns(netlist: string, seed = 1 + Math.floor(Math.ran
   for (let d = 0; d < loops; d++, i++) if (!/^\s*end\s*$/i.test(lines[i] ?? '')) return null;
   for (; i < lines.length && !/^\s*\.endc\b/i.test(lines[i]); i++) if (lines[i].trim()) return null;
   const runs = splitStepRuns(netlist);
-  return runs && runs.length > 1 ? runs.map((r, k) => withSeed(r, seed, k)) : null;
+  // una semilla del .control (`setseed N`, la del Estudio) manda: cada corrida lee el circuito
+  // antes de ese comando, así que pasa a ser la base de las semillas
+  const fixed = /^\s*setseed\s+(\d+)\s*$/im.exec(netlist);
+  const base = fixed ? Number(fixed[1]) : seed;
+  return runs && runs.length > 1 ? runs.map((r, k) => withSeed(r, base, k)) : null;
 }
 
 /**
  * Cada corrida con su semilla: si no, todas las netlists empiezan igual y un Monte Carlo (unif,
- * agauss…) sortea lo mismo en todas. Con una semilla puesta por el usuario (`.options seed=`),
+ * agauss…) sortea lo mismo en todas. La base es fija (1, o la del `setseed` del Estudio): la misma
+ * simulación da lo mismo cada vez, como en un solo motor. Con una semilla puesta por el usuario (`.options seed=`),
  * esa más el número de corrida: se repite igual la próxima vez.
  */
 function withSeed(netlist: string, base: number, k: number): string {

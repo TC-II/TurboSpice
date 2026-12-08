@@ -35,6 +35,11 @@ describe('parallelStepRuns (#59: el .step repartido entre motores)', () => {
     expect(parallelStepRuns(own, 100)!.map((r) => [...r.matchAll(/seed=(\d+)/g)].map((m) => m[1]))).toEqual([['7'], ['8'], ['9']]);
   });
 
+  it('con `setseed N` en el .control (el Estudio), la semilla parte de N: se repite igual', () => {
+    const fixed = net().replace('.control', '.control\nsetseed 5');
+    expect(parallelStepRuns(fixed, 100)!.map((r) => /^\.options seed=(\d+)$/m.exec(r)?.[1])).toEqual(['5', '6', '7']);
+  });
+
   it('sin .step o con una sola corrida, nada', () => {
     expect(parallelStepRuns('* t\n.tran 1u\n.end')).toBeNull();
     expect(parallelStepRuns(net(undefined, ['.step param k list 5']))).toBeNull();
